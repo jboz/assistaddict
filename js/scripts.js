@@ -1,108 +1,43 @@
-$(window).bind('scroll', function () {
-  if ($(window).scrollTop() > 200) {
-    $('header').addClass('fixed');
-  } else {
-    $('header').removeClass('fixed');
-  }
-});
+const stickyNav = document.querySelector('.sticky-top');
+const menu = document.getElementById('navbarNav');
+const toggle = document.querySelector('.navbar-toggler');
+const updateNavHeight = () => {
+  document.documentElement.style.setProperty('--nav-height', `${stickyNav.offsetHeight}px`);
+};
 
-// Reveal-on-scroll: JS adds the class, so content stays visible without JS.
-(function () {
-  var items = document.querySelectorAll('main > section, main > footer');
-  if (!items.length) return;
+updateNavHeight();
+if ('ResizeObserver' in window) new ResizeObserver(updateNavHeight).observe(stickyNav);
 
-  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!('IntersectionObserver' in window) || reduceMotion) {
+menu.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (
+    !link || !toggle.offsetWidth || toggle.getAttribute('aria-expanded') !== 'true' || event.defaultPrevented ||
+    event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !window.bootstrap
+  ) {
     return;
   }
 
-  var fired = false;
+  const target = document.getElementById(link.hash.slice(1));
+  if (!target) return;
 
-  var observer = new IntersectionObserver(
-    function (entries) {
-      fired = true;
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
+  event.preventDefault();
+  menu.addEventListener(
+    'hidden.bs.collapse',
+    () => {
+      updateNavHeight();
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
     },
-    { threshold: 0.12, rootMargin: '0px 0px -60px 0px' }
+    { once: true }
   );
-
-  items.forEach(function (item) {
-    item.classList.add('reveal');
-    observer.observe(item);
-  });
-
-  // Stagger the feature cards and client logos.
-  document.querySelectorAll('#features .m-3, #clients .logo').forEach(function (el, i) {
-    el.style.setProperty('--i', i);
-  });
-
-  // Safety net: only if the observer never fired (broken/unsupported runtime),
-  // reveal everything so content is never left hidden.
-  window.setTimeout(function () {
-    if (fired) return;
-    document.querySelectorAll('.reveal:not(.is-visible)').forEach(function (el) {
-      el.classList.add('is-visible');
-    });
-  }, 3000);
-})();
-
-// Select all links with hashes
-$('a[href*="#"]')
-  // Remove links that don't actually link to anything
-  .not('[href="#"]')
-  .not('[href="#0"]')
-  .click(function (event) {
-    // On-page links
-    if (
-      location.pathname.replace(/^\//, '') == this.pathname.replace(/^\//, '') &&
-      location.hostname == this.hostname
-    ) {
-      // Figure out element to scroll to
-      var target = $(this.hash);
-      target = target.length ? target : $('[name=' + this.hash.slice(1) + ']');
-      // Does a scroll target exist?
-      if (target.length) {
-        // Only prevent default if animation is actually gonna happen
-        event.preventDefault();
-        // Keep the target clear of the sticky navigation.
-        var offset = ($('.sticky-top').outerHeight() || 0) + 16;
-        $('html, body').animate(
-          {
-            scrollTop: Math.max(target.offset().top - offset, 0)
-          },
-          700,
-          function () {
-            // Callback after animation
-            // Must change focus!
-            var $target = $(target);
-            $target.focus();
-            if ($target.is(':focus')) {
-              // Checking if the target was focused
-              return false;
-            } else {
-              $target.attr('tabindex', '-1'); // Adding tabindex for elements not focusable
-              $target.focus(); // Set focus again
-            }
-          }
-        );
-      }
-    }
-  });
-
-$('#navigation a').click(function () {
-  $('#navbar-menu-items').removeClass('in');
+  const collapse = window.bootstrap.Collapse.getOrCreateInstance(menu, { toggle: false });
+  if (menu.classList.contains('collapsing')) {
+    menu.addEventListener('shown.bs.collapse', () => collapse.hide(), { once: true });
+  } else {
+    collapse.hide();
+  }
 });
 
-function mail() {
-  document.location.href = 'mailto:contact' + '@' + 'assistaddict.com';
-}
-
-function sms() {
-  document.location.href = 'sms:' + '+33' + '764071910';
-}
+document.getElementById('year').textContent = new Date().getFullYear();

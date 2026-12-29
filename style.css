@@ -4,6 +4,9 @@
 
 /* ---------- Design tokens ---------- */
 :root {
+  scroll-behavior: auto;
+  scroll-padding-top: calc(var(--nav-height, 6rem) + 1rem);
+
   --primary: #7c3aed;
   --primary-dark: #6d28d9;
   --primary-deep: #4c1d95;
@@ -38,10 +41,6 @@
 }
 
 /* ---------- Base ---------- */
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   font-family: var(--font-body);
   line-height: 1.7;
@@ -96,8 +95,6 @@ header {
 header img {
   display: block;
   width: 100%;
-  transform-origin: center;
-  animation: heroZoom 22s ease-out forwards;
 }
 
 header::after {
@@ -122,12 +119,6 @@ nav.navbar {
   border-radius: 0 0 22px 22px;
   padding: 0.4rem 0.5rem;
   transition: var(--transition);
-}
-
-/* Nav + alert stick together as one seamless bar */
-.sticky-top:has(> .alert) nav.navbar {
-  border-radius: 0;
-  border-bottom: none;
 }
 
 nav.navbar.shadow-sm {
@@ -213,8 +204,8 @@ nav.navbar.shadow-sm {
 /* ---------- Alert ---------- */
 .alert {
   border: none;
-  border-radius: 0 0 22px 22px;
-  margin: 0;
+  border-radius: var(--radius);
+  margin: 0.75rem 0 0;
   padding: 0.85rem 1.25rem;
   box-shadow: var(--shadow-sm);
 }
@@ -224,86 +215,33 @@ nav.navbar.shadow-sm {
   color: #7a4b00;
 }
 
+.alert-dismissible {
+  padding-inline-end: 3.25rem;
+}
+
 .alert-warning strong {
   color: #b45309;
 }
 
-/* ---------- Hero carousel ---------- */
-.carousel {
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  overflow: hidden;
+/* ---------- Hero ---------- */
+.hero {
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-}
-
-.carousel-content {
-  position: relative;
-  min-height: 19rem;
-  background: var(--grad);
-  background-size: 220% 220%;
-  animation: gradientShift 14s ease infinite;
+  background: var(--grad-dark);
   color: #fff;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 3rem 1.5rem;
-  overflow: hidden;
+  padding: clamp(2rem, 6vw, 4.5rem);
 }
 
-.carousel-content::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(30rem 18rem at 20% 0%, rgba(255, 255, 255, 0.28), transparent 60%),
-    radial-gradient(26rem 16rem at 90% 100%, rgba(255, 255, 255, 0.16), transparent 55%);
-  pointer-events: none;
-}
-
-.carousel-content h1 {
-  position: relative;
+.hero h1 {
   color: #fff;
-  font-size: 1.7rem;
-  max-width: 46rem;
-  margin-bottom: 1.25rem;
-  text-shadow: 0 2px 18px rgba(46, 16, 101, 0.25);
-}
-
-.carousel-content p {
-  position: relative;
-  margin: 0;
-}
-
-.carousel-indicators {
+  font-size: clamp(1.7rem, 4.5vw, 3rem);
+  max-width: 28ch;
   margin-bottom: 1rem;
 }
 
-.carousel-indicators [data-bs-target] {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
-  border: none;
-  margin: 0 0.3rem;
-  transition: var(--transition);
-}
-
-.carousel-indicators .active {
-  background: #fff;
-  width: 26px;
-  border-radius: 6px;
-}
-
-.carousel-control-prev,
-.carousel-control-next {
-  width: 8%;
-  opacity: 0.85;
-}
-
-.carousel-control-prev:hover,
-.carousel-control-next:hover {
-  opacity: 1;
+.hero p {
+  max-width: 55ch;
+  margin-bottom: 1.5rem;
 }
 
 /* ---------- Buttons ---------- */
@@ -368,20 +306,20 @@ nav.navbar.shadow-sm {
 }
 
 /* Buttons sitting on violet panels need contrast */
-.carousel-content .btn-primary,
+.hero .btn-primary,
 #contact .btn-primary {
   background: #fff;
   color: var(--primary-deep);
   box-shadow: 0 12px 30px rgba(15, 6, 40, 0.3);
 }
 
-.carousel-content .btn-primary::after,
+.hero .btn-primary::after,
 #contact .btn-primary::after {
   display: none;
 }
 
-.carousel-content .btn-primary:hover,
-.carousel-content .btn-primary:focus-visible,
+.hero .btn-primary:hover,
+.hero .btn-primary:focus-visible,
 #contact .btn-primary:hover,
 #contact .btn-primary:focus-visible {
   background: #f6f2ff;
@@ -399,21 +337,20 @@ section {
   box-shadow: var(--shadow-sm);
   border: 1px solid rgba(124, 58, 237, 0.06);
   transition: box-shadow 0.4s ease;
-  scroll-margin-top: 150px;
 }
 
 section:hover {
   box-shadow: var(--shadow-md);
 }
 
-section h1 {
+section h2 {
   position: relative;
   padding-bottom: 0.9rem;
   margin-bottom: 2rem;
   font-size: 1.9rem;
 }
 
-section h1::after {
+section h2::after {
   content: '';
   position: absolute;
   bottom: 0;
@@ -462,13 +399,13 @@ section h1::after {
   position: relative;
 }
 
-#about h1::after,
-#contact h1::after {
+#about h2::after,
+#contact h2::after {
   background: linear-gradient(135deg, #fff, #e9d5ff);
 }
 
-#about h1,
-#contact h1,
+#about h2,
+#contact h2,
 #about p,
 #contact p,
 #contact address,
@@ -568,28 +505,16 @@ hr {
   transform: scale(1.05);
 }
 
-#features h1 {
+#features .m-3 h3 {
   font-size: 1.15rem;
   letter-spacing: 0;
   margin-bottom: 0.9rem;
   padding-bottom: 0;
 }
 
-#features h1::after {
-  display: none;
-}
-
 #features .btn-light {
   padding: 0.5rem 1.25rem;
   font-size: 0.92rem;
-}
-
-#features article h2 {
-  color: var(--ink);
-}
-
-#features article h2 strong {
-  color: var(--primary-dark);
 }
 
 /* ---------- Services sections ---------- */
@@ -690,12 +615,8 @@ hr {
   opacity: 1;
 }
 
-/* ---------- Map ---------- */
-#contact .ratio {
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow-lg);
-  border: 3px solid rgba(255, 255, 255, 0.15);
+#contact a[href^='mailto:'] {
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Footer ---------- */
@@ -715,83 +636,45 @@ footer p {
   margin: 0;
 }
 
-/* ---------- Scroll reveal ---------- */
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
-  will-change: opacity, transform;
+footer details {
+  max-width: 65ch;
+  margin: 1rem auto 0;
 }
 
-.reveal.is-visible {
-  opacity: 1;
-  transform: none;
+footer details p {
+  margin-top: 0.75rem;
+  text-align: left;
 }
 
-/* Staggered entrance for cards, once their section is revealed */
-#features.is-visible .m-3,
-#clients.is-visible .logo {
-  animation: cardIn 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
-  animation-delay: calc(var(--i, 0) * 80ms);
+footer summary {
+  cursor: pointer;
+  text-decoration: underline;
 }
 
-/* ---------- Keyframes ---------- */
-@keyframes gradientShift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-@keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes heroZoom {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.06);
-  }
+footer a {
+  color: #fff;
 }
 
 /* ---------- Media queries ---------- */
 @media (min-width: 768px) {
-  .carousel-content h1 {
-    font-size: 2.4rem;
-  }
-
   section {
     padding: 4.5rem 3rem;
   }
 
-  section h1 {
+  section h2 {
     font-size: 2.2rem;
   }
 }
 
-@media (max-width: 768px) {
-  section {
-    padding: 2.5rem 1.25rem;
+@media (max-width: 767.98px) {
+  main > section.p-5 {
+    padding: 2.5rem 1.25rem !important;
     border-radius: var(--radius);
   }
 
-  .carousel-content {
-    min-height: 15rem;
-    padding: 2.5rem 1.25rem;
+  .navbar-nav {
+    max-height: 65vh;
+    overflow-y: auto;
   }
 
   .nav-link {
@@ -799,6 +682,7 @@ footer p {
   }
 
   #features .m-3 {
+    flex-basis: auto;
     margin: 0.5rem 0 !important;
     max-width: 100%;
   }
@@ -806,20 +690,11 @@ footer p {
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-  }
-
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
   }
 }
